@@ -1,0 +1,93 @@
+-- Hand-written declarations for the CitizenFX Lua runtime API.
+--
+-- These globals are provided by the FiveM scripting runtime itself (scheduler,
+-- event system, exports, value types) and are NOT part of the native list, so
+-- they live here instead of in the generated natives.d.lux.
+
+-- ===========================================================================
+-- Value types
+-- ===========================================================================
+
+-- FiveM exposes vector2/3/4 as first-class Lua value types. Many natives accept
+-- and return them; natives.d.lux maps the C `Vector3` type onto this `Vector3`.
+
+declare interface Vector2
+    x: number
+    y: number
+end
+
+declare interface Vector3
+    x: number
+    y: number
+    z: number
+end
+
+declare interface Vector4
+    x: number
+    y: number
+    z: number
+    w: number
+end
+
+declare function vector2(x: number, y: number): Vector2
+declare function vector3(x: number, y: number, z: number): Vector3
+declare function vector4(x: number, y: number, z: number, w: number): Vector4
+
+-- ===========================================================================
+-- Scheduler
+-- ===========================================================================
+
+-- The runtime injects these as globals; they are also reachable as members of
+-- the `Citizen` table below.
+declare function CreateThread(handler: () -> nil): nil
+declare function Wait(ms: number): nil
+declare function SetTimeout(ms: number, handler: () -> nil): number
+declare function ClearTimeout(id: number): nil
+
+declare interface CitizenAPI
+    function CreateThread(handler: () -> nil): nil
+    function CreateThreadNow(handler: () -> nil): nil
+    function Wait(ms: number): nil
+    function SetTimeout(ms: number, handler: () -> nil): number
+    function ClearTimeout(id: number): nil
+    -- Yields the current thread until the given promise resolves.
+    function Await(promise: any): any
+    -- Low-level native invocation by hash; prefer the typed globals above.
+    function InvokeNative(hash: number, ...: any): any
+end
+
+declare Citizen: CitizenAPI
+
+-- ===========================================================================
+-- Event system
+-- ===========================================================================
+
+-- Handlers receive event-specific arguments, so they are typed loosely as
+-- functions taking any arguments.
+declare function AddEventHandler(eventName: string, handler: any): any
+declare function RegisterNetEvent(eventName: string, handler: any?): any
+declare function RemoveEventHandler(handlerRef: any): nil
+declare function TriggerEvent(eventName: string, ...: any): nil
+
+-- Cross-side event dispatch is direction-specific:
+@side(client)
+declare function TriggerServerEvent(eventName: string, ...: any): nil
+
+@side(server)
+declare function TriggerClientEvent(eventName: string, target: any, ...: any): nil
+
+-- Latent (bandwidth-limited) variants.
+@side(client)
+declare function TriggerLatentServerEvent(eventName: string, bps: number, ...: any): nil
+
+@side(server)
+declare function TriggerLatentClientEvent(eventName: string, target: any, bps: number, ...: any): nil
+
+-- ===========================================================================
+-- Exports
+-- ===========================================================================
+
+-- `exports` is overloaded: indexing it (`exports['resource']:fn()`) reaches
+-- another resource's exports, while calling it (`exports('name', fn)`) registers
+-- one. It is left as `any` because that duality is not expressible as a type.
+declare exports: any

@@ -1,0 +1,8 @@
+name = "fivem-types"
+version = "0.1.0"
+target = "5.4"
+
+# Types-only package: ships the generated native declarations + the hand-written
+# runtime prelude as .d.lux files. They are auto-discovered from lux_modules/
+# when a project does `lux add github:LuaLux/fivem-types`.
+types_only = true

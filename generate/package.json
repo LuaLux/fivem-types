@@ -1,0 +1,10 @@
+{
+    "name": "fivem-types-generator",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Generates the FiveM .d.lux declarations from the Cfx native JSON manifests.",
+    "scripts": {
+        "generate": "node generate.js",
+        "generate:offline": "node generate.js --offline"
+    }
+}
