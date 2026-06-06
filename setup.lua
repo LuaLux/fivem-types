@@ -32,7 +32,7 @@ project.writeConfig("lux.toml", {
     -- resource as a typed library, so skip declaration emission.
     generate_declarations = false,
     dependencies = {
-        ["fivem-types"] = "github:LuaLux/fivem-types",
+        ["fivem-types"] = "fivem",
     },
     code = {
         -- FiveM's Lua is 1-based; keep `array[1]` meaning the first element so
