@@ -1,10 +1,10 @@
--- Setup script for fresh FiveM resources written in Lux.
+-- Setup script for fresh FiveM resources written in Nebra.
 --
 -- Usage:
---   lux create https://raw.githubusercontent.com/LuaLux/fivem-types/main/setup.lua my-resource
+--   nebra create https://raw.githubusercontent.com/nebra-lang/fivem-types/main/setup.lua my-resource
 --
 -- Scaffolds a standard FiveM resource layout (client / server / shared script
--- folders), an fxmanifest.lua wired to the compiled `out/` Lua, a lux.toml with
+-- folders), an fxmanifest.lua wired to the compiled `out/` Lua, a nebra.toml with
 -- the client/server `[sides]` split, and installs `fivem-types` for the native
 -- + runtime type declarations.
 
@@ -19,10 +19,10 @@ local projectName = projectNameFromCwd()
 print("Scaffolding FiveM resource: " .. projectName)
 
 ------------------------------------------------------------
--- lux.toml — Lux build config
+-- nebra.toml — Nebra build config
 ------------------------------------------------------------
 
-project.writeConfig("lux.toml", {
+project.writeConfig("nebra.toml", {
     name = projectName,
     version = "0.1.0",
     target = "5.4",
@@ -89,7 +89,7 @@ project.writeFile("fxmanifest.lua", manifest)
 -- Folder scaffolds with stub entry files
 ------------------------------------------------------------
 
-local function entryLux(side)
+local function entryNebra(side)
     return ([[
 -- %s-side entry point. Compiled to out/%s/main.lua and loaded by fxmanifest.lua.
 
@@ -99,9 +99,9 @@ end)
 ]]):format(side, side, projectName, side)
 end
 
-project.writeFile("src/client/main.lux", entryLux("client"))
-project.writeFile("src/server/main.lux", entryLux("server"))
-project.writeFile("src/shared/main.lux", ([[
+project.writeFile("src/client/main.neb", entryNebra("client"))
+project.writeFile("src/server/main.neb", entryNebra("server"))
+project.writeFile("src/shared/main.neb", ([[
 -- Shared code runs on both client and server. Only @side(shared) members are
 -- reachable here.
 
@@ -115,13 +115,13 @@ print("%s: shared loaded")
 project.writeGitignore(".gitignore", { "out/" })
 
 ------------------------------------------------------------
--- Install dependencies (pulls fivem-types into lux_modules/)
+-- Install dependencies (pulls fivem-types into nebra_modules/)
 ------------------------------------------------------------
 
 local installOk = project.installDeps(nil, false)
 if not installOk then
     print()
-    print("warning: `lux install` failed. Run it manually once your network is up.")
+    print("warning: `nebra install` failed. Run it manually once your network is up.")
 end
 
 ------------------------------------------------------------
@@ -130,14 +130,14 @@ end
 
 print()
 print("FiveM resource scaffolded:")
-print("  src/client/main.lux   -- client-side entry  -> out/client/main.lua")
-print("  src/server/main.lux   -- server-side entry  -> out/server/main.lua")
-print("  src/shared/main.lux   -- shared / both       -> out/shared/main.lua")
+print("  src/client/main.neb   -- client-side entry  -> out/client/main.lua")
+print("  src/server/main.neb   -- server-side entry  -> out/server/main.lua")
+print("  src/shared/main.neb   -- shared / both       -> out/shared/main.lua")
 print("  fxmanifest.lua        -- FiveM manifest (globs the compiled out/ Lua)")
-print("  lux.toml              -- Lux build config (sides + fivem-types types)")
+print("  nebra.toml              -- Nebra build config (sides + fivem-types types)")
 print()
 print("Note: FiveM has no module loader — split a side into multiple files freely")
 print("(they share the global scope); the manifest globs load them. Avoid `import`.")
 print()
-print("Next: `lux build` (or `lux watch`), then drop this folder into your server's")
+print("Next: `nebra build` (or `nebra watch`), then drop this folder into your server's")
 print("`resources/` directory and `ensure " .. projectName .. "`.")

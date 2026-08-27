@@ -2,14 +2,14 @@
 --
 -- These globals are provided by the FiveM scripting runtime itself (scheduler,
 -- event system, exports, value types) and are NOT part of the native list, so
--- they live here instead of in the generated natives.d.lux.
+-- they live here instead of in the generated natives.d.neb.
 
 -- ===========================================================================
 -- Value types
 -- ===========================================================================
 
 -- FiveM exposes vector2/3/4 as first-class Lua value types. Many natives accept
--- and return them; natives.d.lux maps the C `Vector3` type onto this `Vector3`.
+-- and return them; natives.d.neb maps the C `Vector3` type onto this `Vector3`.
 
 declare interface Vector2
     x: number

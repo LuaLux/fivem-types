@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 
-// Generates ../src/natives.d.lux from the two Cfx native manifests:
+// Generates ../src/natives.d.neb from the two Cfx native manifests:
 //   https://static.cfx.re/natives/natives.json       (GTA V game natives)
 //   https://static.cfx.re/natives/natives_cfx.json    (Cfx platform natives)
 //
 // FiveM exposes every native as a plain global Lua function (no classes, no
 // namespaces at runtime — the JSON namespaces are docs-only). The only axis
 // that matters for typing is the client/server split, which maps straight onto
-// Lux's `@side(...)` system. So the output is a flat list of:
+// Nebra's `@side(...)` system. So the output is a flat list of:
 //
 //     @side(client|server|shared)
 //     declare function PascalName(args): returns
@@ -21,7 +21,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const CACHE_DIR = path.join(__dirname, '.cache');
-const OUT_PATH = path.join(ROOT, 'src', 'natives.d.lux');
+const OUT_PATH = path.join(ROOT, 'src', 'natives.d.neb');
 
 // natives.json carries the GTA V game natives. They run inside the game client,
 // so anything without an explicit apiset defaults to `client`. natives_cfx.json
@@ -31,7 +31,7 @@ const SOURCES = [
     { url: 'https://static.cfx.re/natives/natives_cfx.json', file: 'natives_cfx.json', defaultApiset: null },
 ];
 
-const LUX_KEYWORDS = new Set([
+const NEBRA_KEYWORDS = new Set([
     'abstract', 'and', 'async', 'await', 'break', 'case', 'class', 'constructor',
     'declare', 'do', 'else', 'elseif', 'end', 'enum', 'export', 'extends', 'false',
     'for', 'from', 'function', 'goto', 'if', 'implements', 'import', 'in',
@@ -40,9 +40,9 @@ const LUX_KEYWORDS = new Set([
     'while',
 ]);
 
-// Cfx C-ish type names → Lux types. Every entity handle (Ped, Vehicle, Entity,
+// Cfx C-ish type names → Nebra types. Every entity handle (Ped, Vehicle, Entity,
 // Blip, Cam, …) is just an integer at the Lua level, so they all collapse to
-// `number`. Vector3 is kept as a value type (declared in runtime.d.lux).
+// `number`. Vector3 is kept as a value type (declared in runtime.d.neb).
 const TYPE_MAP = {
     int: 'number', long: 'number', float: 'number', double: 'number', number: 'number',
     hash: 'number', ped: 'number', vehicle: 'number', entity: 'number', player: 'number',
@@ -97,7 +97,7 @@ function safeIdent(name) {
     let n = String(name).replace(/\.\.\.$/, '').trim().replace(/[^A-Za-z0-9_]/g, '_');
     if (n === '') return null;
     if (/^[0-9]/.test(n)) n = '_' + n;
-    if (LUX_KEYWORDS.has(n)) return n + '_';
+    if (NEBRA_KEYWORDS.has(n)) return n + '_';
     return n;
 }
 
@@ -168,7 +168,7 @@ function buildSignature(nat) {
             continue;
         }
         let name = safeIdent(p.name) || `p${i}`;
-        // Lux requires unique parameter names within a signature.
+        // Nebra requires unique parameter names within a signature.
         let unique = name;
         let n = 1;
         while (used.has(unique)) unique = `${name}_${n++}`;
